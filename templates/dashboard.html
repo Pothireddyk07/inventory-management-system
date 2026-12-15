@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — InventoryMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0">Dashboard</h3>
+  {% if session['user']['role'] == 'admin' %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('download_inventory_csv') }}" class="btn btn-outline-dark btn-sm">Export Inventory CSV</a>
+    <a href="{{ url_for('download_transactions_csv') }}" class="btn btn-outline-secondary btn-sm">Export Logs CSV</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total SKUs</div>
+        <div class="fs-3 fw-bold">{{ analytics.total_skus }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Units in Stock</div>
+        <div class="fs-3 fw-bold">{{ analytics.total_units }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm border-warning">
+      <div class="card-body">
+        <div class="text-muted small">Low / Out of Stock</div>
+        <div class="fs-3 fw-bold text-warning">
+          {{ analytics.low_stock_count }}
+          <span class="fs-6 text-danger">({{ analytics.out_of_stock_count }} out)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Units Sold</div>
+        <div class="fs-3 fw-bold">{{ analytics.units_sold }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if session['user']['role'] == 'admin' %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Inventory Cost Value</div>
+        <div class="fs-4 fw-bold">${{ "%.2f"|format(analytics.total_cost) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Retail Valuation</div>
+        <div class="fs-4 fw-bold">${{ "%.2f"|format(analytics.total_retail) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Projected Gross Profit</div>
+        <div class="fs-4 fw-bold text-success">${{ "%.2f"|format(analytics.projected_profit) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Sales Revenue</div>
+        <div class="fs-4 fw-bold text-primary">${{ "%.2f"|format(analytics.total_revenue) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Low-Stock Alerts</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Reorder At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in low_stock %}
+            <tr>
+              <td><code>{{ item.sku }}</code></td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.reorder_level }}</td>
+              <td>
+                {% if item.quantity == 0 %}
+                  <span class="badge bg-danger">OUT</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">LOW</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">All stock levels are healthy.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Top Selling Products</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Sold</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in analytics.top_sellers %}
+            <tr>
+              <td>{{ item.name }} <small class="text-muted">({{ item.sku }})</small></td>
+              <td>{{ item.units_sold }}</td>
+              <td>${{ "%.2f"|format(item.revenue) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No sales recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

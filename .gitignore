@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+inventory_system.db
+exports/
+.venv/
+venv/
+.env

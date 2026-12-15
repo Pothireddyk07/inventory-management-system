@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Transactions — InventoryMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Transaction Audit Log</h3>
+  {% if session['user']['role'] == 'admin' %}
+  <a href="{{ url_for('download_transactions_csv') }}" class="btn btn-outline-dark btn-sm">Download CSV</a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <input type="text" name="sku" value="{{ sku }}" class="form-control" placeholder="Filter by exact SKU">
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-primary w-100">Filter</button>
+    <a href="{{ url_for('transactions') }}" class="btn btn-outline-secondary">Clear</a>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Delta</th>
+          <th>Unit Price</th>
+          <th>User</th>
+          <th>Note</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in logs %}
+        <tr>
+          <td>#{{ t.id }}</td>
+          <td><code>{{ t.sku }}</code></td>
+          <td>{{ t.product_name }}</td>
+          <td>
+            <span class="badge {% if t.tx_type == 'SALE' %}bg-primary{% elif t.tx_type == 'RESTOCK' %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ t.tx_type }}
+            </span>
+          </td>
+          <td class="fw-semibold">{{ "%+d"|format(t.quantity_change) }}</td>
+          <td>${{ "%.2f"|format(t.unit_price) }}</td>
+          <td>{{ t.performed_by }}</td>
+          <td>{{ t.note or '-' }}</td>
+          <td class="text-muted small">{{ t.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

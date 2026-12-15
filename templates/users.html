@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Create User — InventoryMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Create User Account</div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Username (min 3 characters)</label>
+            <input type="text" name="username" class="form-control" minlength="3" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password (min 6 characters)</label>
+            <input type="password" name="password" class="form-control" minlength="6" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select">
+              <option value="staff">Staff (View, Search, Stock Movements)</option>
+              <option value="admin">Admin (Full Access + Analytics + Exports)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
